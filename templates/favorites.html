@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Favourite Recipes - SafePlate{% endblock %}
+
+{% block content %}
+<section class="recipes-search-hero">
+    <div class="back-navigation">
+        <button type="button" onclick="history.back()" class="button-back">
+            ⬅ Go Back
+        </button>
+    </div>
+    <div class="search-header">
+        <span class="sub-caption">YOUR PERSONAL COOKBOOK</span>
+        <h1 class="section-title">❤️ Favourite Recipes</h1>
+        <p class="section-subtitle">All the safe recipes you've hearted and saved for quick access.</p>
+    </div>
+</section>
+
+<section class="recipes-results-section">
+    <div class="results-info">
+        <h2>Saved Dishes</h2>
+        <span class="results-count"><strong>{{ meals|length }}</strong> saved recipes</span>
+    </div>
+
+    {% if meals %}
+    <div class="recipes-grid-layout">
+        {% for meal in meals %}
+        <a href="{{ url_for('recipe_detail', meal_id=meal.idMeal) }}" class="recipe-card-link">
+            <div class="recipe-card-detailed">
+                <div class="card-img-wrapper">
+                    <img src="{{ meal.strMealThumb }}" alt="{{ meal.strMeal }}">
+                    <span class="area-badge">{{ meal.strArea if meal.strArea else 'International' }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="safety-tags">
+                        <span class="badge-tag safe">❤️ Saved</span>
+                        {% if meal.strCategory %}
+                        <span class="badge-tag category">{{ meal.strCategory }}</span>
+                        {% endif %}
+                    </div>
+                    <h3 class="recipe-name">{{ meal.strMeal }}</h3>
+                    <div class="recipe-meta">
+                        {% if meal.cook_label %}
+                        <span>⏲️ {{ meal.cook_label }}</span>
+                        {% endif %}
+                        {% if meal.prep_label %}
+                        <span>🥗 {{ meal.prep_label }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        <div class="no-results-icon">🤍</div>
+        <h3>No favourite recipes yet</h3>
+        <p>Explore recipes and click the heart button to save your favorites here!</p>
+        <a href="{{ url_for('search_recipes') }}" class="button-primary"
+            style="display: inline-block; margin-top: 14px; text-decoration: none;">
+            Browse Recipes
+        </a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

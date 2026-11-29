@@ -16,9 +16,12 @@
         </p>
         <div class="hero-actions">
             <a href="{{ url_for('profile') }}" class="button-primary">Build Your Free Profile &rarr;</a>
+
+            {% if current_user.is_authenticated %}
             <a href="{{ url_for('search_recipes', match_profile='true') }}" class="button-secondary">
-                ✨ View Matched Recipes &rarr;
+                ✨ View Matched Recipes →
             </a>
+            {% endif %}
         </div>
         <div class="social-proof">
             <div class="avatar-group">
@@ -124,7 +127,7 @@
         <h2 class="section-title">Recipes designed to delight, verified to protect</h2>
         <p class="section-subtitle">
             Your kitchen should be a place of culinary discovery, not stress.</p>
-        <div class="header-action" style="margin-top: 16px; text-align: center;">
+        <div class="header-action section-header-cta">
             <a href="{{ url_for('search_recipes') }}" class="button-primary">
                 See All Recipes &rarr;
             </a>
@@ -141,8 +144,7 @@
             <div class="recipes-grid">
                 {% if recipes %}
                 {% for meal in recipes %}
-                <a href="/recipe/{{ meal.idMeal if meal.idMeal else meal.id }}" class="recipe-card-link"
-                    style="text-decoration: none; color: inherit; display: block;">
+                <a href="/recipe/{{ meal.idMeal if meal.idMeal else meal.id }}" class="recipe-card-link">
                     <div class="recipe-card">
                         <div class="recipe-card-image-wrapper">
                             <img src="{{ meal.image }}" alt="{{ meal.name }}" class="recipe-card-image">
@@ -184,49 +186,84 @@
     </div>
 </section>
 
-<!-- 5. Grocery Staples Section -->
-<section class="grocery-section">
+<!-- 5. Favourite Recipes Carousel Section -->
+<section class="recipes-section favorites-home-section">
     <div class="section-header">
-        <span class="sub-caption">SMART GROCERY NAVIGATION</span>
-        <h2 class="section-title">Safe supermarket staples</h2>
-        <p class="section-subtitle">Skip reading microscopic labels. We scan manufacturer lines and cross-contact
-            certifications for you.</p>
+        <span class="sub-caption">YOUR PERSONAL COOKBOOK</span>
+        <h2 class="section-title">❤️ Your Favourite Recipes</h2>
+        <p class="section-subtitle">Quick access to the safe dishes you've hearted and saved.</p>
     </div>
 
-    <div class="brands-grid">
-        <div class="brand-card">
-            <div class="brand-icon">📦</div>
-            <div class="brand-info">
-                <h3 class="brand-name">Siete Foods</h3>
-                <p class="brand-desc">Grain-free tortillas & chips</p>
+    {% if current_user.is_authenticated and favorite_meals %}
+    <div class="carousel-wrapper">
+        <button type="button" class="carousel-arrow" id="favPrevButton">&#10094;</button>
 
-                <span class="badge-tag">CELIAC SAFE</span>
+        <div class="carousel-track-container" id="favCarouselTrack">
+            <div class="recipes-grid">
+                {% for meal in favorite_meals %}
+                <a href="/recipe/{{ meal.id }}" class="recipe-card-link">
+                    <div class="recipe-card">
+                        <div class="recipe-card-image-wrapper">
+                            <img src="{{ meal.image }}" alt="{{ meal.name }}" class="recipe-card-image">
+                            <span class="badge-tag verified">❤️ Saved</span>
+                        </div>
+
+                        <div class="recipe-card-content">
+                            <div class="recipe-tags-group">
+                                <span class="badge-tag area-tag">{{ meal.area if meal.area else 'International'
+                                    }}</span>
+                                {% if meal.category %}
+                                <span class="badge-tag category-tag">{{ meal.category }}</span>
+                                {% endif %}
+                            </div>
+
+                            <h3 class="recipe-title">{{ meal.name }}</h3>
+
+                            <div class="recipe-meta">
+                                <span class="meta-item">⏲️ {{ meal.cooktime }}</span>
+                                <span class="meta-item">🥗 {{ meal.prep_label }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
             </div>
         </div>
 
-        <div class="brand-card">
-            <div class="brand-icon">🥛</div>
-            <div class="brand-info">
-                <h3 class="brand-name">Oatly</h3>
-                <p class="brand-desc">Dairy-free oat milks</p>
-
-                <span class="badge-tag">NUT-FREE FACTORY</span>
-            </div>
-        </div>
-
-        <div class="brand-card">
-            <div class="brand-icon">🍲</div>
-            <div class="brand-info">
-                <h3 class="brand-name">Amy's Kitchen</h3>
-                <p class="brand-desc">Organic convenient soups</p>
-
-                <span class="badge-tag">VERIFIED VEGAN</span>
-            </div>
-        </div>
+        <button type="button" class="carousel-arrow" id="favNextButton">&#10095;</button>
     </div>
+
+    <div class="favorites-cta-wrapper">
+        <a href="{{ url_for('favorite_recipes') }}" class="button-primary favorites-cta-button">
+            View All Favourites →
+        </a>
+    </div>
+
+    {% elif current_user.is_authenticated %}
+    <div class="favorites-empty-card">
+        <div class="favorites-empty-icon">🤍</div>
+        <h3>You haven't saved any recipes yet</h3>
+        <p>Tap the heart button on any recipe detail page to pin your go-to
+            dishes right here!</p>
+        <a href="{{ url_for('search_recipes') }}" class="button-primary favorites-cta-button">
+            Explore Recipes →
+        </a>
+    </div>
+
+    {% else %}
+    <div class="favorites-empty-card">
+        <div class="favorites-empty-icon">❤️</div>
+        <h3>Save your favourite safe recipes</h3>
+        <p>Sign in to heart recipes and access your personal cookbook right
+            from the home page.</p>
+        <a href="{{ url_for('login') }}" class="button-primary favorites-cta-button">
+            Sign In to View Favourites →
+        </a>
+    </div>
+    {% endif %}
 </section>
 
-<!-- 7. Trust Promise Section -->
+<!-- 6. Trust Promise Section -->
 <section class="promise-section">
     <div class="promise-content">
         <span class="sub-caption">THE SAFEPLATE PROMISE</span>

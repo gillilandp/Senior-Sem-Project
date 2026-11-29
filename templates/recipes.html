@@ -13,8 +13,7 @@
     <div class="search-header">
         <span class="sub-caption">SAFETY-FIRST RECIPE ENGINE</span>
         <h1 class="section-title">Find the recipes that are safe for you.</h1>
-        <p class="section-subtitle">Filter recipes by keyword, dietary preferences, and allergen-free ingredients.
-        </p>
+        <p class="section-subtitle">Filter recipes by keyword, dietary preferences, and allergen-free ingredients.</p>
     </div>
 
     <!-- Main search bar -->
@@ -46,13 +45,15 @@
 
                 {% if current_user.is_authenticated %}
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="match_profile" value="true" {% if match_profile=='true' %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="match_profile" value="true" {% if match_profile=='true' %}checked{%
+                        endif %} class="diet-checkbox">
                     <span class="diet-chip"> Matched My Profile</span>
                 </label>
                 {% endif %}
 
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="all" {% if (not selected_diets) and match_profile !='true' %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="all" {% if is_filtered and (not selected_diets) and
+                        match_profile !='true' %}checked{% endif %} class="diet-checkbox">
                     <span class="diet-chip">🌿 All</span>
                 </label>
             </div>
@@ -61,23 +62,28 @@
             <div class="filter-group">
                 <span class="filter-label">Diet & Health:</span>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Vegetarian" {% if 'Vegetarian' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Vegetarian" {% if 'Vegetarian' in selected_diets
+                        %}checked{% endif %} class="diet-checkbox">
                     <span class="diet-chip">🥗 Vegetarian</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Vegan" {% if 'Vegan' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Vegan" {% if 'Vegan' in selected_diets %}checked{% endif
+                        %} class="diet-checkbox">
                     <span class="diet-chip">🥬 Vegan</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Halal" {% if 'Halal' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Halal" {% if 'Halal' in selected_diets %}checked{% endif
+                        %} class="diet-checkbox">
                     <span class="diet-chip">🧆 Halal</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Kosher" {% if 'Kosher' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Kosher" {% if 'Kosher' in selected_diets %}checked{% endif
+                        %} class="diet-checkbox">
                     <span class="diet-chip">🥯 Kosher</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Low-Sodium" {% if 'Low-Sodium' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Low-Sodium" {% if 'Low-Sodium' in selected_diets
+                        %}checked{% endif %} class="diet-checkbox">
                     <span class="diet-chip">🧂 Low-Sodium</span>
                 </label>
             </div>
@@ -86,31 +92,38 @@
             <div class="filter-group">
                 <span class="filter-label">Allergens:</span>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Dairy-Free" {% if 'Dairy-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Dairy-Free" {% if 'Dairy-Free' in selected_diets
+                        %}checked{% endif %} class="diet-checkbox">
                     <span class="diet-chip">🥛 Dairy-free</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Gluten-Free" {% if 'Gluten-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Gluten-Free" {% if 'Gluten-Free' in selected_diets
+                        %}checked{% endif %} class="diet-checkbox">
                     <span class="diet-chip">🍚 Gluten-Free</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Wheat-Free" {% if 'Wheat-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Wheat-Free" {% if 'Wheat-Free' in selected_diets
+                        %}checked{% endif %} class="diet-checkbox">
                     <span class="diet-chip">🌾 Wheat-Free</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Nut-Free" {% if 'Nut-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Nut-Free" {% if 'Nut-Free' in selected_diets %}checked{%
+                        endif %} class="diet-checkbox">
                     <span class="diet-chip">🌰 Nut-Free</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Soy-Free" {% if 'Soy-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Soy-Free" {% if 'Soy-Free' in selected_diets %}checked{%
+                        endif %} class="diet-checkbox">
                     <span class="diet-chip">🫘 Soy-Free</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Egg-Free" {% if 'Egg-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Egg-Free" {% if 'Egg-Free' in selected_diets %}checked{%
+                        endif %} class="diet-checkbox">
                     <span class="diet-chip">🥚 Egg-Free</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Sesame-Free" {% if 'Sesame-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Sesame-Free" {% if 'Sesame-Free' in selected_diets
+                        %}checked{% endif %} class="diet-checkbox">
                     <span class="diet-chip">🌱 Sesame-Free</span>
                 </label>
             </div>
@@ -119,40 +132,84 @@
             <div class="filter-group">
                 <span class="filter-label">Avoid Meat:</span>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Fish-Free" {% if 'Fish-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Fish-Free" {% if 'Fish-Free' in selected_diets %}checked{%
+                        endif %} class="diet-checkbox">
                     <span class="diet-chip">🐟 Fish-Free</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="Shellfish-Free" {% if 'Shellfish-Free' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="Shellfish-Free" {% if 'Shellfish-Free' in selected_diets
+                        %}checked{% endif %} class="diet-checkbox">
                     <span class="diet-chip">🦐 Shellfish-Free</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="No Pork" {% if 'No Pork' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="No Pork" {% if 'No Pork' in selected_diets %}checked{%
+                        endif %} class="diet-checkbox">
                     <span class="diet-chip">🚫🐷 No Pork</span>
                 </label>
                 <label class="diet-chip-label">
-                    <input type="checkbox" name="diet" value="No Beef" {% if 'No Beef' in selected_diets %}checked{% endif %} class="diet-checkbox">
+                    <input type="checkbox" name="diet" value="No Beef" {% if 'No Beef' in selected_diets %}checked{%
+                        endif %} class="diet-checkbox">
                     <span class="diet-chip">🚫🐮 No Beef</span>
                 </label>
             </div>
 
-            <!-- Category Select Dropdown -->
-            <div class="filter-group">
-                <select name="category" class="category-select"
-                    style="padding: 10px 14px; border-radius: 8px; border: 1px solid #cbd5e0; background-color: #fff; font-weight: 500; font-size: 0.95rem; cursor: pointer; color: #2d3748;">
-                    <option value="" {% if not request.args.get('category') %}selected{% endif %}>All Categories</option>
-                    <option value="Beef" {% if request.args.get('category')=='Beef' %}selected{% endif %}>🥩 Beef</option>
-                    <option value="Chicken" {% if request.args.get('category')=='Chicken' %}selected{% endif %}>🍗 Chicken</option>
-                    <option value="Dessert" {% if request.args.get('category')=='Dessert' %}selected{% endif %}>🍰 Dessert</option>
-                    <option value="Lamb" {% if request.args.get('category')=='Lamb' %}selected{% endif %}>🐑 Lamb</option>
-                    <option value="Miscellaneous" {% if request.args.get('category')=='Miscellaneous' %}selected{% endif %}>🍱 Miscellaneous</option>
-                    <option value="Pasta" {% if request.args.get('category')=='Pasta' %}selected{% endif %}>🍝 Pasta</option>
-                    <option value="Pork" {% if request.args.get('category')=='Pork' %}selected{% endif %}>🍖 Pork</option>
-                    <option value="Seafood" {% if request.args.get('category')=='Seafood' %}selected{% endif %}>🐟 Seafood</option>
-                    <option value="Side" {% if request.args.get('category')=='Side' %}selected{% endif %}>🥐 Side</option>
-                    <option value="Starter" {% if request.args.get('category')=='Starter' %}selected{% endif %}>🥣 Starter</option>
-                    <option value="Breakfast" {% if request.args.get('category')=='Breakfast' %}selected{% endif %}>🍳 Breakfast</option>
-                    <option value="Goat" {% if request.args.get('category')=='Goat' %}selected{% endif %}>🐐 Goat</option>
+            <!-- Dropdown Filters Group -->
+            <div class="filter-group dropdown-filters-group">
+                <!-- Recipe Length & Difficulty Dropdown -->
+                <select name="type" class="category-select">
+                    <option value="" {% if not request.args.get('type') %}selected{% endif %}>⏱️ All Cooking Lengths
+                    </option>
+                    <option value="quick" {% if request.args.get('type')=='quick' %}selected{% endif %}>🚀 Quick and
+                        Easy</option>
+                    <option value="standard" {% if request.args.get('type')=='standard' %}selected{% endif %}>🍳
+                        Standard
+                        Recipe</option>
+                    <option value="detailed" {% if request.args.get('type')=='detailed' %}selected{% endif %}>🍲
+                        Detailed
+                        Recipe</option>
+                </select>
+
+                <!-- Ingredient Prepare Scale Dropdown -->
+                <select name="prep" class="category-select">
+                    <option value="" {% if not request.args.get('prep') %}selected{% endif %}>🥗 All Prep Scales
+                    </option>
+                    <option value="minimal" {% if request.args.get('prep')=='minimal' %}selected{% endif %}>🥗 Minimal
+                        Ingredients (&lt; 6)</option>
+                    <option value="standard" {% if request.args.get('prep')=='standard' %}selected{% endif %}>🥗
+                        Standard
+                        Prep (6 - 11)</option>
+                    <option value="complex" {% if request.args.get('prep')=='complex' %}selected{% endif %}>🥗 Complex
+                        Prep (&gt; 11)</option>
+                </select>
+
+                <!-- Category Select Dropdown -->
+                <select name="category" class="category-select">
+                    <option value="" {% if not request.args.get('category') %}selected{% endif %}>All Categories
+                    </option>
+                    <option value="Beef" {% if request.args.get('category')=='Beef' %}selected{% endif %}>🥩 Beef
+                    </option>
+                    <option value="Chicken" {% if request.args.get('category')=='Chicken' %}selected{% endif %}>🍗
+                        Chicken</option>
+                    <option value="Dessert" {% if request.args.get('category')=='Dessert' %}selected{% endif %}>🍰
+                        Dessert</option>
+                    <option value="Lamb" {% if request.args.get('category')=='Lamb' %}selected{% endif %}>🐑 Lamb
+                    </option>
+                    <option value="Miscellaneous" {% if request.args.get('category')=='Miscellaneous' %}selected{% endif
+                        %}>🍱 Miscellaneous</option>
+                    <option value="Pasta" {% if request.args.get('category')=='Pasta' %}selected{% endif %}>🍝 Pasta
+                    </option>
+                    <option value="Pork" {% if request.args.get('category')=='Pork' %}selected{% endif %}>🍖 Pork
+                    </option>
+                    <option value="Seafood" {% if request.args.get('category')=='Seafood' %}selected{% endif %}>🐟
+                        Seafood</option>
+                    <option value="Side" {% if request.args.get('category')=='Side' %}selected{% endif %}>🥐 Side
+                    </option>
+                    <option value="Starter" {% if request.args.get('category')=='Starter' %}selected{% endif %}>🥣
+                        Starter</option>
+                    <option value="Breakfast" {% if request.args.get('category')=='Breakfast' %}selected{% endif %}>🍳
+                        Breakfast</option>
+                    <option value="Goat" {% if request.args.get('category')=='Goat' %}selected{% endif %}>🐐 Goat
+                    </option>
                 </select>
             </div>
 
@@ -162,6 +219,41 @@
 
 <!-- Result list -->
 <section class="recipes-results-section">
+    {% if not is_filtered %}
+    <!-- A-Z Recipe Directory (Default view before filtering) -->
+    <div class="results-info">
+        <h2>All Recipes Directory (A – Z)</h2>
+        <span class="results-count">Total <strong>{{ total_all_recipes }}</strong> verified recipes</span>
+    </div>
+
+    <!-- Quick Jump A-Z Bar -->
+    <div class="az-jump-bar">
+        {% for letter in grouped_recipes.keys() %}
+        <a href="#letter-{{ letter }}" class="az-jump-link">{{ letter }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="az-directory-container">
+        {% for letter, items in grouped_recipes.items() %}
+        <div class="az-letter-section" id="letter-{{ letter }}">
+            <div class="az-letter-badge">{{ letter }}</div>
+            <div class="az-items-grid">
+                {% for item in items %}
+                <a href="/recipe/{{ item.id }}" class="az-recipe-item"
+                    data-img="{{ item.image or item.strMealThumb or '' }}"
+                    data-area="{{ item.area or item.strArea or 'International' }}"
+                    data-cat="{{ item.category or item.strCategory or '' }}" data-diets="{{ item.diets or '' }}"
+                    data-extra="{{ item.extra_diets or 0 }}">
+                    {{ item.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Filtered Results (Card Grid View) -->
     <div class="results-info">
         <h2>
             Search Results
@@ -171,14 +263,14 @@
             for <strong>{{ selected_diets | join(', ') }}</strong>
             {% endif %}
         </h2>
-        <span class="results-count">Found <strong id="displayed-count">{{ meals|length }}</strong> items</span>
+        <span class="results-count">Found <strong id="displayed-count">{{ meals|length }}</strong> of {{ total_count }}
+            items</span>
     </div>
 
     {% if meals %}
     <div class="recipes-grid-layout" id="recipe-container">
         {% for meal in meals %}
-        <a href="/recipe/{{ meal.idMeal if meal.idMeal else meal.id }}" class="recipe-card-link"
-            style="text-decoration: none; color: inherit; display: block;">
+        <a href="/recipe/{{ meal.idMeal if meal.idMeal else meal.id }}" class="recipe-card-link">
             <div class="recipe-card-detailed">
                 <div class="card-img-wrapper">
                     <img src="{{ meal.strMealThumb }}" alt="{{ meal.strMeal }}">
@@ -207,7 +299,7 @@
     </div>
 
     <!-- Load more button -->
-    <div class="load-more-wrapper" style="text-align: center; margin: 30px 0;">
+    <div class="load-more-wrapper">
         {% if has_more %}
         <button id="load-more-button" class="button-load-more">
             <span>Load More Recipes</span>
@@ -230,16 +322,17 @@
         <p>Try searching with different keywords or deselect some filters.</p>
     </div>
     {% endif %}
+    {% endif %}
 
     <!-- Browse Country Flags Section -->
-    <div class="country-flags-container" style="text-align: center; margin: 30px 0;">
-        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">🌐 Browse by Country</h3>
+    <div class="country-flags-container">
+        <h3 class="country-flags-title">🌐 Browse by Country</h3>
         <div class="flags-grid">
             {% for key, info in countries.items() %}
             <a href="{{ url_for('recipes_by_flag', area=key) }}" class="flag-card">
                 <img src="https://flagcdn.com/w40/{{ info.code|lower }}.png" alt="{{ info.name }}"
-                    style="width: 24px; height: 16px; object-fit: cover; border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.2);">
-                <span class="country-name" style="font-weight: 600; font-size: 0.95rem;">{{ info.name }}</span>
+                    class="flag-icon-img">
+                <span class="country-name">{{ info.name }}</span>
             </a>
             {% endfor %}
         </div>

@@ -3,10 +3,22 @@
 {% block title %}{{ meal.strMeal }} - SafePlate Details{% endblock %}
 
 {% block content %}
-<div class="back-navigation recipe-back">
+<div class="back-navigation recipe-back" style="display: flex; justify-content: space-between; align-items: center;">
     <button type="button" onclick="history.back()" class="button-back">
         ⬅ Go Back
     </button>
+
+    {% if current_user.is_authenticated %}
+    <button type="button" id="fav-heart-btn" onclick="toggleFavoriteRecipe('{{ meal.idMeal }}')"
+        class="fav-btn {{ 'is-fav' if is_favorited else '' }}">
+        <span id="fav-heart-icon">{{ '❤️' if is_favorited else '🤍' }}</span>
+        <span id="fav-heart-text">{{ 'Saved to Favourites' if is_favorited else 'Save Recipe' }}</span>
+    </button>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="fav-btn" style="text-decoration: none;">
+        🤍 Sign in to Save
+    </a>
+    {% endif %}
 </div>
 
 <main class="recipes-results-section recipe-detail-container">
@@ -28,6 +40,18 @@
             {% endif %}
             <span class="badge-tag safe">🥗 100% Safe & Verified</span>
         </div>
+
+        {% if dietary_labels %}
+        <div class="recipe-diet-badges"
+            style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px;">
+            {% for label in dietary_labels %}
+            <span
+                style="background: #E6F4EA; color: #137333; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid #CEEAD6;">
+                ✔️ {{ label }}
+            </span>
+            {% endfor %}
+        </div>
+        {% endif %}
     </div>
 
     <!-- Body: Image & Ingredients List -->
@@ -41,34 +65,67 @@
             <ul class="ingredients-list">
                 {% for item in ingredients %}
                 <li class="ing-item-wrapper" style="list-style: none; margin-bottom: 12px;">
-                    <!-- Ingredient (original ingredient of yours) -->
+                    <!-- Ingredient -->
                     <div class="ing-item">
-                        <img src="https://www.themealdb.com/images/ingredients/{{ item.name }}-Small.png"
-                            alt="{{ item.name }}" class="ing-icon">
-                        <span class="ing-name">{{ item.name }}</span>
+                        <img src="{{ item.image_url }}" alt="{{ item.name }}" class="ing-icon">
+                        <span class="ing-name">
+                            {% if item.is_substituted %}
+                            <span class="replaced-new-name">{{ item.name }}</span>
+                            <span class="replaced-old-tag">(replaces {{ item.original_name }})</span>
+                            {% set ns = namespace(undo_subs=[]) %}
+                            {% for k, v in active_subs.items() %}
+                            {% if k != item.original_name.lower() %}
+                            {% set _ = ns.undo_subs.append(k ~ ':' ~ v) %}
+                            {% endif %}
+                            {% endfor %}
+                            <a href="{{ url_for('recipe_detail', meal_id=meal.idMeal, sub=ns.undo_subs) }}"
+                                class="undo-sub-btn" style="text-decoration: none;">↩ Undo</a>
+                            {% else %}
+                            {{ item.name }}
+                            {% endif %}
+                        </span>
                         <span class="ing-measure">{{ item.measure }}</span>
                     </div>
 
-                    <!-- Suggestions substitutions  -->
+                    <!-- Suggestions substitutions -->
                     {% if item.substitutions %}
                     <div class="sub-container" style="margin-top: 6px; padding-left: 40px;">
-                        <details
+                        <details {% if item.is_substituted %}open{% endif %}
                             style="background: #fffcf3; border: 1px solid #ffdd75; border-radius: 8px; padding: 8px 12px;">
                             <summary style="cursor: pointer; font-weight: 600; color: #D84315; font-size: 0.88rem;">
-                                🔄 Yes {{ item.substitutions|length }} substitution options for {{ item.name }}
+                                🔄 Yes {{ item.substitutions|length }} substitution options for {{ item.original_name }}
                             </summary>
                             <div style="margin-top: 8px;">
                                 {% for sub in item.substitutions %}
-                                <div
-                                    style="display: flex; align-items: center; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #FFE082;">
-                                    <img src="{{ sub.image_url }}" alt="{{ sub.substitute_ingredient }}" width="32"
-                                        height="32" style="border-radius: 4px; object-fit: cover;">
-                                    <div style="font-size: 0.85rem;">
-                                        <strong style="color: #2E7D32;">{{ sub.substitute_ingredient }}</strong>
-                                        <span
-                                            style="background: #E8F5E9; color: #2E7D32; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem;">Ratio {{ sub.ratio }}</span>
-                                        <div style="color: #555;">{{ sub.note }}</div>
+                                {% set ns = namespace(new_subs=[item.original_name ~ ':' ~ sub.substitute_ingredient])
+                                %}
+                                {% for k, v in active_subs.items() %}
+                                {% if k != item.original_name.lower() %}
+                                {% set _ = ns.new_subs.append(k ~ ':' ~ v) %}
+                                {% endif %}
+                                {% endfor %}
+                                {% set is_this_selected = (item.selected_sub|lower == sub.substitute_ingredient|lower)
+                                %}
+
+                                <a href="{{ url_for('recipe_detail', meal_id=meal.idMeal, sub=ns.new_subs) }}"
+                                    class="sub-option-card {% if is_this_selected %}is-selected{% endif %}"
+                                    style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; padding: 8px 10px; border-top: 1px dashed #FFE082; border-radius: 6px; text-decoration: none; color: inherit;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <img src="{{ sub.image_url }}" alt="{{ sub.substitute_ingredient }}" width="32"
+                                            height="32" style="border-radius: 4px; object-fit: cover;">
+                                        <div style="font-size: 0.85rem;">
+                                            <strong style="color: #2E7D32;">{{ sub.substitute_ingredient }}</strong>
+                                            <span
+                                                style="background: #E8F5E9; color: #2E7D32; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem;">Ratio
+                                                {{ sub.ratio }}</span>
+                                            <div style="color: #555;">{{ sub.note }}</div>
+                                        </div>
                                     </div>
+                                    <span class="sub-select-btn"
+                                        style="font-size: 0.78rem; font-weight: 700; color: #2E7D32; white-space: nowrap;">
+                                        {{ ' ✅Selected' if is_this_selected else 'Use this' }}
+                                    </span>
+                                </a>
                                 {% endfor %}
                             </div>
                         </details>
