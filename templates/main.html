@@ -7,30 +7,55 @@
 <!-- 1.Hero Section -->
 <section class="hero-section">
     <div class="hero-content">
-        <span class="sub-caption">YOUR DIET, SIMPLIFIED & VALIDATED</span>
-        <h1 class="hero-title">Transition to a new diet with complete confidence.</h1>
-        <p class="hero-description">
-            SafePlate walks beside you as you navigate food allergies, wellness choices, or new restrictions. Set
-            your profile, instantly discover safe recipes, grocery brands, and local restaurants—certified safe for
-            you.
-        </p>
-        <div class="hero-actions">
-            <a href="{{ url_for('profile') }}" class="button-primary">Build Your Free Profile &rarr;</a>
+                {% if current_user.is_authenticated %}
 
-            {% if current_user.is_authenticated %}
-            <a href="{{ url_for('search_recipes', match_profile='true') }}" class="button-secondary">
-                ✨ View Matched Recipes →
-            </a>
-            {% endif %}
-        </div>
-        <div class="social-proof">
-            <div class="avatar-group">
-                <img src="https://via.placeholder.com/32" alt="Dietitian 1">
-                <img src="https://via.placeholder.com/32" alt="Dietitian 2">
-                <img src="https://via.placeholder.com/32" alt="Dietitian 3">
+            <span class="sub-caption">YOUR PERSONALIZED FOOD JOURNEY</span>
+
+            <h1 class="hero-title">
+                Welcome back, {{ current_user.email.split('@')[0] | capitalize }}!
+            </h1>
+
+            <p class="hero-description">
+                Eating well should be simple. Discover delicious recipes
+                tailored to your dietary preferences, explore new meals,
+                and enjoy a more personalized food experience with SafePlate.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('search_recipes', match_profile='true') }}" class="button-primary">
+                    Explore My Recipes &rarr;
+                </a>
+
+                <a href="{{ url_for('profile') }}" class="button-secondary">
+                    Manage My Dietary Profile &rarr;
+                </a>
             </div>
-            <span>Reviewed by our panel of <strong>Certified Dietitians & Clinicians</strong></span>
-        </div>
+
+        {% else %}
+
+            <span class="sub-caption">YOUR DIET, SIMPLIFIED & VALIDATED</span>
+
+            <h1 class="hero-title">
+                Transition to a new diet with complete confidence.
+            </h1>
+
+            <p class="hero-description">
+                SafePlate walks beside you as you navigate food allergies,
+                wellness choices, or new restrictions. Create your profile
+                and discover recipes that match your dietary needs.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('profile') }}" class="button-primary">
+                    Build Your Free Profile &rarr;
+                </a>
+
+                <a href="{{ url_for('search_recipes', match_profile='true') }}" class="button-secondary">
+                    ✨ View Matched Recipes &rarr;
+                </a>
+            </div>
+
+        {% endif %}
     </div>
     <div class="hero-image">
         <img src="{{ url_for('static', filename='BalancedDiet.png') }}" alt="Healthy Food Bowl">
