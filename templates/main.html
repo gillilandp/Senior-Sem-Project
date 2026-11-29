@@ -152,7 +152,7 @@
         <h2 class="section-title">Recipes designed to delight, verified to protect</h2>
         <p class="section-subtitle">
             Your kitchen should be a place of culinary discovery, not stress.</p>
-        <div class="header-action" style="margin-top: 16px; text-align: center;">
+        <div class="header-action section-header-cta">
             <a href="{{ url_for('search_recipes') }}" class="button-primary">
                 See All Recipes &rarr;
             </a>
@@ -169,8 +169,7 @@
             <div class="recipes-grid">
                 {% if recipes %}
                 {% for meal in recipes %}
-                <a href="/recipe/{{ meal.idMeal if meal.idMeal else meal.id }}" class="recipe-card-link"
-                    style="text-decoration: none; color: inherit; display: block;">
+                <a href="/recipe/{{ meal.idMeal if meal.idMeal else meal.id }}" class="recipe-card-link">
                     <div class="recipe-card">
                         <div class="recipe-card-image-wrapper">
                             <img src="{{ meal.image }}" alt="{{ meal.name }}" class="recipe-card-image">
@@ -212,6 +211,107 @@
     </div>
 </section>
 
+<!-- 5. Favourite Recipes Carousel Section -->
+<section class="recipes-section favorites-home-section">
+    <div class="section-header">
+        <span class="sub-caption">YOUR PERSONAL COOKBOOK</span>
+        <h2 class="section-title">❤️ Your Favourite Recipes</h2>
+        <p class="section-subtitle">Quick access to the safe dishes you've hearted and saved.</p>
+    </div>
+
+    {% if current_user.is_authenticated and favorite_meals %}
+    <div class="carousel-wrapper">
+        <button type="button" class="carousel-arrow" id="favPrevButton">&#10094;</button>
+
+        <div class="carousel-track-container" id="favCarouselTrack">
+            <div class="recipes-grid">
+                {% for meal in favorite_meals %}
+                <a href="/recipe/{{ meal.id }}" class="recipe-card-link">
+                    <div class="recipe-card">
+                        <div class="recipe-card-image-wrapper">
+                            <img src="{{ meal.image }}" alt="{{ meal.name }}" class="recipe-card-image">
+                            <span class="badge-tag verified">❤️ Saved</span>
+                        </div>
+
+                        <div class="recipe-card-content">
+                            <div class="recipe-tags-group">
+                                <span class="badge-tag area-tag">{{ meal.area if meal.area else 'International'
+                                    }}</span>
+                                {% if meal.category %}
+                                <span class="badge-tag category-tag">{{ meal.category }}</span>
+                                {% endif %}
+                            </div>
+
+                            <h3 class="recipe-title">{{ meal.name }}</h3>
+
+                            <div class="recipe-meta">
+                                <span class="meta-item">⏲️ {{ meal.cooktime }}</span>
+                                <span class="meta-item">🥗 {{ meal.prep_label }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <button type="button" class="carousel-arrow" id="favNextButton">&#10095;</button>
+    </div>
+
+    <div class="favorites-cta-wrapper">
+        <a href="{{ url_for('favorite_recipes') }}" class="button-primary favorites-cta-button">
+            View All Favourites →
+        </a>
+    </div>
+
+    {% elif current_user.is_authenticated %}
+    <div class="favorites-empty-card">
+        <div class="favorites-empty-icon">🤍</div>
+        <h3>You haven't saved any recipes yet</h3>
+        <p>Tap the heart button on any recipe detail page to pin your go-to
+            dishes right here!</p>
+        <a href="{{ url_for('search_recipes') }}" class="button-primary favorites-cta-button">
+            Explore Recipes →
+        </a>
+    </div>
+
+    {% else %}
+    <div class="favorites-empty-card">
+        <div class="favorites-empty-icon">❤️</div>
+        <h3>Save your favourite safe recipes</h3>
+        <p>Sign in to heart recipes and access your personal cookbook right
+            from the home page.</p>
+        <a href="{{ url_for('login') }}" class="button-primary favorites-cta-button">
+            Sign In to View Favourites →
+        </a>
+    </div>
+    {% endif %}
+</section>
+
+<!-- 6. Trust Promise Section -->
+<section class="promise-section">
+    <div class="promise-content">
+        <span class="sub-caption">THE SAFEPLATE PROMISE</span>
+        <h2 class="section-title">Trust is built on verification, not clinical guess</h2>
+        <p class="promise-desc">
+            Diet transitions are highly personal. We hold our systems to rigorous medical food safety standards
+            without claiming to substitute professional medical advice.
+        </p>
+
+        <ul class="promise-list">
+            <li><span>✓</span> Every recommended recipe undergoes double-blind ingredient classification.</li>
+            <li><span>✓</span> Cross-contact hazards are flagged directly by production standard experts.</li>
+            <li><span>✓</span> Dietitian-curated substitute list maps out simple alternatives for difficult
+                ingredients.</li>
+            <li><span>✓</span> Transparent non-medical boundaries: We encourage verification protocols alongside
+                clinical consultation.</li>
+        </ul>
+    </div>
+
+    <div class="promise-image">
+        <img src="https://via.placeholder.com/450x400" alt="Dietitian holding fresh vegetables">
+    </div>
+</section>
 <section class="faq-section">
     <div class="section-header">
         <span class="sub-caption">GOT QUESTIONS?</span>

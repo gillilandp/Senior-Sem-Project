@@ -44,13 +44,13 @@ def fetch_all_products():
         "User-Agent": "SafePlateApp/1.0 (StudentProject; Contact: admin@safeplate.com)"
     }
 
-    print(f"🚀 Starting to fetch {TOTAL_PAGES_TO_FETCH} pages of products via Open Food Facts API v2...\n")
+    print(f" Starting to fetch {TOTAL_PAGES_TO_FETCH} pages of products via Open Food Facts API v2...\n")
 
     # Official Open Food Facts API v2 Search endpoint
     url = "https://world.openfoodfacts.org/api/v2/search"
 
     for page in range(1, TOTAL_PAGES_TO_FETCH + 1):
-        print(f"📦 Fetching page {page}/{TOTAL_PAGES_TO_FETCH}...")
+        print(f" Fetching page {page}/{TOTAL_PAGES_TO_FETCH}...")
 
         params = {
             "sort_by": "unique_scans_n",  # Take the most popular products across all categories
@@ -137,7 +137,7 @@ def fetch_all_products():
                 total_added += len(batch)
                 print(f"   -> ✅ Saved {len(batch)} clean products (Total: {total_added}).")
             else:
-                print("   -> ℹ️ No complete products on this page.")
+                print("   ->  No complete products on this page.")
 
             # Pause for 2 seconds between pages to avoid rate limiting
             time.sleep(2)

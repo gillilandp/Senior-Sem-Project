@@ -95,7 +95,10 @@
 
                 </div>
             </div>
-            <a href="{{ url_for('grocery_search') }}">Product & Brands</a>
+            <a href="{{ url_for('grocery_search') }}"> Product & Brands </a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('favorite_recipes') }}" class="nav-link">Favourites Recipes</a>
+            {% endif %}
         </nav>
         <div class="auth-buttons">
             {% if current_user.is_authenticated %}

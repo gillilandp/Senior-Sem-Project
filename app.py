@@ -4,6 +4,7 @@ import os
 import random
 import re
 import sqlite3
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from urllib import response
 
@@ -99,6 +100,18 @@ def init_db():
         "CREATE INDEX IF NOT EXISTS idx_grocery_brands ON"
         " grocery_products(brands);"
     )
+
+    # Favorite recipes table
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS favorite_recipes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            meal_id TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, meal_id),
+            FOREIGN KEY (user_id) REFERENCES user(id)
+        )
+    """)
 
     try:
         with open("database.sql", "r", encoding="utf-8") as f:
@@ -220,11 +233,41 @@ def get_countries_from_db():
 @app.route("/")
 def home():
     recipes = []
+    favorite_meals = []
     try:
         conn = get_db_connection()
         rows = conn.execute(
-            "SELECT raw_data FROM recipe_cache ORDER BY RANDOM() LIMIT 8"
+            "SELECT raw_data " \
+            "FROM recipe_cache " \
+            "ORDER BY RANDOM() " \
+            "LIMIT 8"
         ).fetchall()
+        favorite_meals = []
+        if current_user.is_authenticated:
+            fav_rows = conn.execute(
+                """
+                SELECT r.raw_data
+                FROM favorite_recipes f
+                JOIN recipe_cache r ON f.meal_id = r.meal_id
+                WHERE f.user_id = ?
+                ORDER BY f.created_at DESC
+                LIMIT 6
+                """,
+                (current_user.id,),
+            ).fetchall()
+
+            for frow in fav_rows:
+                fmeal = json.loads(frow["raw_data"])
+                favorite_meals.append({
+                    "id": fmeal.get("idMeal"),
+                    "name": fmeal.get("strMeal"),
+                    "category": fmeal.get("strCategory"),
+                    "area": fmeal.get("strArea"),
+                    "image": fmeal.get("strMealThumb"),
+                    "cooktime": get_cooking_label(fmeal.get("strInstructions", "")),
+                    "prep_label": get_prep_label(fmeal),
+                })
+
         conn.close()
 
         for row in rows:
@@ -269,6 +312,7 @@ def home():
         recipes=recipes,
         diet_info=diet_info,
         diet_ingredients=diet_ingredients,
+        favorite_meals=favorite_meals,
     )
 
 
@@ -367,10 +411,77 @@ def search_recipes():
     page = int(request.args.get("page", 1))
     limit = 15
 
-    offset = (page - 1) * limit
+    # Check if user has applied any filter or submitted search
+    is_filtered = bool(
+        keyword
+        or category_filter
+        or selected_diets
+        or prep_filter
+        or type_filter
+        or (match_profile == "true" and current_user.is_authenticated)
+        or ("diet" in request.args and "all" in request.args.getlist("diet"))
+    )
 
     conn = get_db_connection()
+    countries = get_countries_from_db()
 
+    if not is_filtered:
+        all_rows = conn.execute(
+            "SELECT meal_id, name, raw_data, dietary_tags FROM recipe_cache ORDER BY name ASC"
+        ).fetchall()
+        conn.close()
+
+        # Show priority diets first for a cleaner mini-card display
+        priority_diets = [
+            "Vegan", "Vegetarian", "Halal", "Kosher",
+            "Gluten-Free", "Dairy-Free", "Nut-Free", "Low-Sodium"
+        ]
+
+        priority_diets = [
+            "Vegan", "Vegetarian", "Halal", "Kosher",
+            "Gluten-Free", "Dairy-Free", "Nut-Free", "Low-Sodium"
+        ]
+
+        grouped_recipes = {}
+        for row in all_rows:
+            name = (row["name"] or "").strip()
+            if not name:
+                continue
+            meal = json.loads(row["raw_data"]) if row["raw_data"] else {}
+            raw_tags = [t.strip() for t in (row["dietary_tags"] or "").split(",") if t.strip()]
+            
+            # Store all the filter card diets in the order of priority first, then the rest
+            sorted_diets = [d for d in priority_diets if d in raw_tags] + [
+                d for d in raw_tags if d not in priority_diets
+            ]
+
+            normalized_char = unicodedata.normalize("NFD", name[0])[0].upper()
+            first_letter = normalized_char if normalized_char.isalpha() else "#"
+            grouped_recipes.setdefault(first_letter, []).append({
+                "id": row["meal_id"],
+                "name": name,
+                "image": meal.get("strMealThumb") or meal.get("image") or "",
+                "area": meal.get("strArea") or meal.get("area") or "International",
+                "category": meal.get("strCategory") or meal.get("category") or "",
+                "diets": ",".join(sorted_diets),
+                "extra_diets": 0
+            })
+
+        return render_template(
+            "recipes.html",
+            is_filtered=False,
+            grouped_recipes=grouped_recipes,
+            total_all_recipes=len(all_rows),
+            meals=[],
+            countries=countries,
+            selected_diets=[],
+            match_profile="false",
+            page=1,
+            has_more=False,
+            total_count=len(all_rows),
+        )
+
+    # Case 2: User applied filters or clicked Search -> Filter & return Recipe Cards
     user_restrictions = []
     user_avoid_ingredients = []
 
@@ -412,7 +523,7 @@ def search_recipes():
 
     where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
 
-    data_query = f"SELECT raw_data, dietary_tags FROM recipe_cache{where_clause}"
+    data_query = f"SELECT raw_data, dietary_tags FROM recipe_cache{where_clause} ORDER BY name ASC"
     rows = conn.execute(data_query, params).fetchall()
     conn.close()
 
@@ -472,18 +583,28 @@ def search_recipes():
             if not has_all_selected_diets:
                 continue
 
+        priority_diets = [
+            "Vegan", "Vegetarian", "Halal", "Kosher",
+            "Gluten-Free", "Dairy-Free", "Nut-Free", "Low-Sodium"
+        ]
+        raw_diet_list = [t.strip() for t in (row["dietary_tags"] or "").split(",") if t.strip()]
+        meal["top_diets"] = [d for d in priority_diets if d in raw_diet_list][:3]
+        meal["extra_diets"] = max(0, len(raw_diet_list) - len(meal["top_diets"]))
+
         meal["cook_label"] = cook_label
         meal["prep_label"] = prep_label
         filtered_meals.append(meal)
 
     total_count = len(filtered_meals)
-    meals = filtered_meals[offset : offset + limit]
-    has_more = total_count > (offset + limit)
-
-    countries = get_countries_from_db()
+    fetch_limit = page * limit
+    meals = filtered_meals[:fetch_limit]
+    has_more = total_count > fetch_limit
 
     return render_template(
         "recipes.html",
+        is_filtered=True,
+        grouped_recipes={},
+        total_all_recipes=0,
         meals=meals,
         countries=countries,
         selected_diets=selected_diets,
@@ -493,14 +614,50 @@ def search_recipes():
         total_count=total_count,
     )
 
+# Recipe Detail
+def calculate_substituted_measure(measure_str, ratio_str):
+    """Automatically recalculate ingredient quantity based on substitution ratio (e.g., '2 tablespoons' * '3:4' -> '1.5 tablespoons')."""
+    if not measure_str or not ratio_str or ratio_str.strip() == "1:1":
+        return measure_str
+
+    try:
+        parts = ratio_str.strip().split(":")
+        if len(parts) != 2:
+            return f"{measure_str} (Ratio {ratio_str})"
+        factor = float(parts[0]) / float(parts[1])
+
+        match = re.match(r"^\s*(\d+(?:\.\d+)?|\d+/\d+)\s*(.*)$", measure_str.strip())
+        if not match:
+            return f"{measure_str} (Ratio {ratio_str})"
+
+        num_part, unit_part = match.group(1), match.group(2)
+        if "/" in num_part:
+            num, den = num_part.split("/")
+            val = float(num) / float(den)
+        else:
+            val = float(num_part)
+
+        new_val = round(val * factor, 2)
+        formatted_val = int(new_val) if new_val.is_integer() else new_val
+        return f"{formatted_val} {unit_part}".strip()
+    except Exception:
+        return f"{measure_str} (Ratio {ratio_str})"
 
 # Recipe Detail
 @app.route("/recipe/<meal_id>")
 def recipe_detail(meal_id):
     try:
+        # Read selected substitutions from URL query: ?sub=Butter:Vegan+Butter&sub=Eggs:Flax+Eggs
+        raw_subs = request.args.getlist("sub")
+        active_subs = {}
+        for item in raw_subs:
+            if ":" in item:
+                orig_k, sub_v = item.split(":", 1)
+                active_subs[orig_k.strip().lower()] = sub_v.strip()
+
         conn = get_db_connection()
         row = conn.execute(
-            "SELECT raw_data FROM recipe_cache WHERE meal_id = ?", (meal_id,)
+            "SELECT raw_data, dietary_tags FROM recipe_cache WHERE meal_id = ?", (meal_id,)
         ).fetchone()
 
         if not row:
@@ -515,6 +672,7 @@ def recipe_detail(meal_id):
             measure = meal.get(f"strMeasure{i}")
             if ingredient and ingredient.strip():
                 ing_name = ingredient.strip()
+                orig_measure = measure.strip() if measure else ""
 
                 # 1. Query the substitution options for this ingredient from the DB
                 subs_rows = conn.execute(
@@ -528,12 +686,53 @@ def recipe_detail(meal_id):
 
                 substitutions = [dict(sub) for sub in subs_rows]
 
-                # 2. Pin substitution information to each ingredient
+                # 2. Check if user selected a substitution for this ingredient
+                selected_sub_name = active_subs.get(ing_name.lower())
+                selected_sub_obj = None
+                if selected_sub_name:
+                    for s in substitutions:
+                        if s["substitute_ingredient"].lower() == selected_sub_name.lower():
+                            selected_sub_obj = s
+                            break
+
+                display_name = (
+                    selected_sub_obj["substitute_ingredient"]
+                    if selected_sub_obj
+                    else ing_name
+                )
+                display_measure = (
+                    calculate_substituted_measure(orig_measure, selected_sub_obj["ratio"])
+                    if selected_sub_obj
+                    else orig_measure
+                )
+                display_image = (
+                    selected_sub_obj["image_url"]
+                    if selected_sub_obj and selected_sub_obj.get("image_url")
+                    else f"https://www.themealdb.com/images/ingredients/{ing_name}-Small.png"
+                )
+
+                # 3. Pin substitution information to each ingredient
                 ingredients.append({
-                    "name": ing_name,
-                    "measure": measure.strip() if measure else "",
-                    "substitutions": substitutions,  # List of substitution options (if any)
+                    "name": display_name,
+                    "original_name": ing_name,
+                    "measure": display_measure,
+                    "original_measure": orig_measure,
+                    "image_url": display_image,
+                    "is_substituted": bool(selected_sub_obj),
+                    "selected_sub": (
+                        selected_sub_obj["substitute_ingredient"]
+                        if selected_sub_obj
+                        else ""
+                    ),
+                    "substitutions": substitutions,
                 })
+        is_favorited = False
+        if current_user.is_authenticated:
+            fav_row = conn.execute(
+                "SELECT 1 FROM favorite_recipes WHERE user_id = ? AND meal_id = ?",
+                (current_user.id, str(meal_id)),
+            ).fetchone()
+            is_favorited = bool(fav_row)
 
         conn.close()
 
@@ -569,10 +768,20 @@ def recipe_detail(meal_id):
                 r"^(step\s*\d+:?|\d+[\.\)]\s*)", "", text, flags=re.IGNORECASE
             ).strip()
             if text:
+                for orig_k, sub_v in active_subs.items():
+                    text = re.sub(
+                        rf"\b{re.escape(orig_k)}\b",
+                        sub_v,
+                        text,
+                        flags=re.IGNORECASE,
+                    )
                 cleaned_steps.append(text)
 
         cook_label = get_cooking_label(cleaned_steps)
         prep_label = get_prep_label(ingredients)
+        dietary_labels = [
+            t.strip() for t in (row["dietary_tags"] or "").split(",") if t.strip()
+        ]
 
         return render_template(
             "recipeDetails.html",
@@ -582,11 +791,68 @@ def recipe_detail(meal_id):
             pro_tips=pro_tips,
             cook_label=cook_label,
             prep_label=prep_label,
+            active_subs=active_subs,
+            is_favorited=is_favorited,
+            dietary_labels=dietary_labels,
         )
     except Exception as e:
         print(f"Error fetching recipe details: {e}")
 
     return redirect(url_for("search_recipes"))
+
+# Toggle Favorite Recipe (AJAX Heart Button)
+@app.route("/api/favorites/toggle/<meal_id>", methods=["POST"])
+@login_required
+def toggle_favorite(meal_id):
+    conn = get_db_connection()
+    existing = conn.execute(
+        "SELECT id FROM favorite_recipes WHERE user_id = ? AND meal_id = ?",
+        (current_user.id, str(meal_id)),
+    ).fetchone()
+
+    if existing:
+        conn.execute(
+            "DELETE FROM favorite_recipes WHERE user_id = ? AND meal_id = ?",
+            (current_user.id, str(meal_id)),
+        )
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "removed", "is_favorited": False})
+    else:
+        conn.execute(
+            "INSERT INTO favorite_recipes (user_id, meal_id) VALUES (?, ?)",
+            (current_user.id, str(meal_id)),
+        )
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "added", "is_favorited": True})
+
+
+# Favorite Recipes Page
+@app.route("/favorites")
+@login_required
+def favorite_recipes():
+    conn = get_db_connection()
+    rows = conn.execute(
+        """
+        SELECT r.raw_data
+        FROM favorite_recipes f
+        JOIN recipe_cache r ON f.meal_id = r.meal_id
+        WHERE f.user_id = ?
+        ORDER BY f.created_at DESC
+        """,
+        (current_user.id,),
+    ).fetchall()
+    conn.close()
+
+    meals = []
+    for row in rows:
+        meal = json.loads(row["raw_data"])
+        meal["cook_label"] = get_cooking_label(meal.get("strInstructions", ""))
+        meal["prep_label"] = get_prep_label(meal)
+        meals.append(meal)
+
+    return render_template("favorites.html", meals=meals)
 
 # Recipes by Flag
 @app.route("/recipes/flag")

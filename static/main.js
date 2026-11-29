@@ -6,11 +6,117 @@ function goBackToPreviousPage() {
         window.location.href = "/";
     }
 }
+// Toggle Favorite Recipe (Heart Button in recipeDetails.html)
+async function toggleFavoriteRecipe(mealId) {
+    try {
+        const res = await fetch(`/api/favorites/toggle/${mealId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const btn = document.getElementById("fav-heart-btn");
+        const icon = document.getElementById("fav-heart-icon");
+        const text = document.getElementById("fav-heart-text");
+
+        if (btn && icon && text) {
+            if (data.is_favorited) {
+                btn.classList.add("is-fav");
+                icon.textContent = "❤️";
+                text.textContent = "Saved to Favourites";
+            } else {
+                btn.classList.remove("is-fav");
+                icon.textContent = "🤍";
+                text.textContent = "Save Recipe";
+            }
+        }
+    } catch (err) {
+        console.error("Failed to toggle favorite:", err);
+    }
+}
+// 4) Load More Recipes Button (Global scope so both DOMContentLoaded & pageshow can re-bind it)
+function initLoadMore() {
+    const loadMoreButton = document.getElementById('load-more-button');
+    if (!loadMoreButton) return;
+
+    // Delete old events to avoid duplicate bindings
+    const newButton = loadMoreButton.cloneNode(true);
+    loadMoreButton.parentNode.replaceChild(newButton, loadMoreButton);
+
+    newButton.addEventListener('click', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentPage = parseInt(urlParams.get('page')) || 1;
+        currentPage++;
+
+        const currentParams = new URLSearchParams(window.location.search);
+        currentParams.set('page', currentPage);
+
+        const url = new URL(window.location.href);
+        url.search = currentParams.toString();
+        const newUrl = url.pathname + url.search;
+
+        newButton.classList.add('loading');
+        newButton.disabled = true;
+
+        fetch(newUrl)
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+
+                // Get updated recipe container from the fetched page
+                const fetchedContainer = doc.getElementById('recipe-container');
+                const container = document.getElementById('recipe-container');
+
+                if (fetchedContainer && container) {
+                    const fetchedCards = fetchedContainer.querySelectorAll('.recipe-card-link');
+                    const currentCount = container.querySelectorAll('.recipe-card-link').length;
+
+                    if (fetchedCards.length > currentCount) {
+                        // Append only the newly loaded cards so existing cards don't flicker
+                        for (let i = currentCount; i < fetchedCards.length; i++) {
+                            container.appendChild(fetchedCards[i]);
+                        }
+                    } else if (fetchedCards.length > 0 && currentCount < 15 * currentPage) {
+                        fetchedCards.forEach(card => container.appendChild(card));
+                    }
+
+                    const totalVisibleCards = container.querySelectorAll('.recipe-card-link').length;
+                    const countElement = document.getElementById('displayed-count');
+                    if (countElement) {
+                        countElement.innerText = totalVisibleCards;
+                    }
+
+                    window.history.replaceState({ page: currentPage }, '', newUrl);
+
+                    // Update the Load More button wrapper with the newly fetched HTML
+                    const newLoadMoreWrapper = doc.querySelector('.load-more-wrapper');
+                    const currentLoadMoreWrapper = document.querySelector('.load-more-wrapper');
+                    if (newLoadMoreWrapper && currentLoadMoreWrapper) {
+                        currentLoadMoreWrapper.innerHTML = newLoadMoreWrapper.innerHTML;
+                        // Re-init listener for the new Load More button
+                        initLoadMore();
+                    }
+                } else {
+                    const currentLoadMoreWrapper = document.querySelector('.load-more-wrapper');
+                    if (currentLoadMoreWrapper) {
+                        currentLoadMoreWrapper.innerHTML = '<div class="reached-end-badge"><span class="end-icon">✨</span><span>You\'ve reached the end of the list!</span></div>';
+                    }
+                }
+            })
+            .catch(err => {
+                console.error("Error loading more recipes:", err);
+                newButton.classList.remove('loading');
+                newButton.disabled = false;
+            });
+    });
+}
 
 document.addEventListener("DOMContentLoaded", function () {
     const pageKey = window.location.pathname;
 
-    // 1) Get the carousel track and buttons
+    // 1a) Get the carousel track and buttons
     const track = document.querySelector(".carousel-track-container");
     const prevButton = document.getElementById("prevButton");
     const nextButton = document.getElementById("nextButton");
@@ -104,6 +210,28 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             });
         });
+    }
+    // 1b) Favourite Recipes Carousel
+    const favTrack = document.getElementById("favCarouselTrack");
+    const favPrevButton = document.getElementById("favPrevButton");
+    const favNextButton = document.getElementById("favNextButton");
+
+    if (favTrack && favPrevButton && favNextButton) {
+        function updateFavArrows() {
+            const maxScroll = favTrack.scrollWidth - favTrack.clientWidth;
+            favPrevButton.style.display = favTrack.scrollLeft <= 5 ? "none" : "flex";
+            favNextButton.style.display = favTrack.scrollLeft >= maxScroll - 5 ? "none" : "flex";
+        }
+        favTrack.addEventListener("scroll", updateFavArrows);
+        favNextButton.addEventListener("click", () => {
+            const card = favTrack.querySelector(".recipe-card");
+            if (card) favTrack.scrollBy({ left: card.offsetWidth + 24, behavior: "smooth" });
+        });
+        favPrevButton.addEventListener("click", () => {
+            const card = favTrack.querySelector(".recipe-card");
+            if (card) favTrack.scrollBy({ left: -(card.offsetWidth + 24), behavior: "smooth" });
+        });
+        updateFavArrows();
     }
 
     // 2) Coverflow 3D Diet Carousel
@@ -226,74 +354,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // 4) Load More Recipes Button
-    function initLoadMore() {
-        const loadMoreButton = document.getElementById('load-more-button');
-        if (!loadMoreButton) return;
-
-        // Delete old events to avoid duplicate bindings
-        const newButton = loadMoreButton.cloneNode(true);
-        loadMoreButton.parentNode.replaceChild(newButton, loadMoreButton);
-
-        newButton.addEventListener('click', function () {
-            const urlParams = new URLSearchParams(window.location.search);
-            let currentPage = parseInt(urlParams.get('page')) || 1;
-            currentPage++;
-
-            const currentParams = new URLSearchParams(window.location.search);
-            currentParams.set('page', currentPage);
-
-            const url = new URL(window.location.href);
-            url.search = currentParams.toString();
-            const newUrl = url.pathname + url.search;
-
-            newButton.classList.add('loading');
-            newButton.disabled = true;
-
-            fetch(newUrl)
-                .then(response => response.text())
-                .then(html => {
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(html, 'text/html');
-
-                    // Get all new cards from the fetched page
-                    let newCards = doc.querySelectorAll('#recipe-container .recipe-card-link');
-                    const container = document.getElementById('recipe-container');
-
-                    if (newCards.length > 0 && container) {
-                        newCards.forEach(card => container.appendChild(card));
-
-                        const totalVisibleCards = container.querySelectorAll('.recipe-card-link').length;
-                        const countElement = document.getElementById('displayed-count');
-                        if (countElement) {
-                            countElement.innerText = totalVisibleCards;
-                        }
-
-                        window.history.replaceState({ page: currentPage }, '', newUrl);
-
-                        // Update the Load More button wrapper with the newly fetched HTML
-                        const newLoadMoreWrapper = doc.querySelector('.load-more-wrapper');
-                        const currentLoadMoreWrapper = document.querySelector('.load-more-wrapper');
-                        if (newLoadMoreWrapper && currentLoadMoreWrapper) {
-                            currentLoadMoreWrapper.innerHTML = newLoadMoreWrapper.innerHTML;
-                            // Re-init listener for the new Load More button
-                            initLoadMore();
-                        }
-                    } else {
-                        const currentLoadMoreWrapper = document.querySelector('.load-more-wrapper');
-                        if (currentLoadMoreWrapper) {
-                            currentLoadMoreWrapper.innerHTML = '<div class="reached-end-badge"><span class="end-icon">✨</span><span>You\'ve reached the end of the list!</span></div>';
-                        }
-                    }
-                })
-                .catch(err => {
-                    console.error("Error loading more recipes:", err);
-                    newButton.classList.remove('loading');
-                    newButton.disabled = false;
-                });
-        });
-    }
-
+    // Initialize Load More Recipes button
     initLoadMore();
 
     // 4b) Load More Grocery Products Button
@@ -461,8 +522,39 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     }
-});
+    // 8) A-Z Directory Hover Preview Card
+    document.querySelectorAll(".az-recipe-item").forEach(item => {
+        item.addEventListener("mouseenter", function () {
+            const imgUrl = this.getAttribute("data-img");
+            if (!imgUrl || this.querySelector(".az-hover-card")) return;
 
+            const area = this.getAttribute("data-area") || "International";
+            const cat = this.getAttribute("data-cat");
+            const metaText = cat ? `${area} • ${cat}` : area;
+
+            const dietsRaw = this.getAttribute("data-diets") || "";
+            const pillsHtml = dietsRaw
+                ? dietsRaw.split(",").map(d => `<span class="az-diet-pill">${d}</span>`).join("")
+                : "";
+
+            const card = document.createElement("div");
+            card.className = "az-hover-card";
+            card.innerHTML = `
+                <img src="${imgUrl}" alt="">
+                <div class="az-hover-card-info">
+                    <div>${metaText}</div>
+                    ${pillsHtml ? `
+                        <div class="az-marquee-wrapper">
+                            <div class="az-marquee-track">
+                                ${pillsHtml}${pillsHtml}
+                            </div>
+                        </div>` : ""}
+                </div>
+            `;
+            this.appendChild(card);
+        });
+    });
+});
 
 // 7) Restore State when clicking "GO BACK" and Return to the previous page (recipes.html or main.html) 
 window.addEventListener("pageshow", function (e) {
@@ -489,6 +581,7 @@ window.addEventListener("pageshow", function (e) {
         if (savedLoadMoreHTML && loadMoreWrapper) {
             loadMoreWrapper.innerHTML = savedLoadMoreHTML;
             sessionStorage.removeItem(pageKey + '_loadMoreHTML');
+            initLoadMore();
         }
 
         // 7b. Restore the horizontal scroll position of the carousel (main.html)

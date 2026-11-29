@@ -45,7 +45,7 @@ substitutions_data = [
         "ratio": "1:1",
         "note": "Directly replace 1:1 in baking recipes."
     },
-    # (Thêm các loại Dairy phổ biến khác)
+    
     {
         "original": "cream",
         "substitute": "Coconut Cream",
@@ -198,7 +198,7 @@ substitutions_data = [
         "ratio": "1 egg = 1 tbsp flaxseed + 3 tbsp water",
         "note": "Naturally supplements Omega-3, used as a binding agent in baking."
     },
-    # (Thêm Trứng & Sốt Mayonnaise)
+    # (Add eggs and Mayonnaise)
     {
         "original": "egg",
         "substitute": "Flax Eggs",
@@ -233,7 +233,7 @@ substitutions_data = [
         "ratio": "1:1",
         "note": "Young jackfruit stewed to create a meat-like texture."
     },
-    # (Thêm Thịt bò, gà, thịt lợn)
+    # (Add beef, chicken, pork, seafood, etc.)
     {
         "original": "beef",
         "substitute": "Portobello Mushroom",
