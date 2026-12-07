@@ -231,6 +231,7 @@
         {% for letter in grouped_recipes.keys() %}
         <a href="#letter-{{ letter }}" class="az-jump-link">{{ letter }}</a>
         {% endfor %}
+        <a href="#browse-by-country" class="az-jump-link" title="Browse by Country">🌐</a>
     </div>
 
     <div class="az-directory-container">
@@ -325,7 +326,7 @@
     {% endif %}
 
     <!-- Browse Country Flags Section -->
-    <div class="country-flags-container">
+    <div class="country-flags-container" id="browse-by-country" style="scroll-margin-top: 90px;">
         <h3 class="country-flags-title">🌐 Browse by Country</h3>
         <div class="flags-grid">
             {% for key, info in countries.items() %}

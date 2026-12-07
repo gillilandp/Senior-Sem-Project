@@ -10,17 +10,18 @@
 
 <body>
 
-    <!-- NAVBAR for all website -->
+    <!-- NAVBAR  -->
     <header class="navbar">
         <div class="logo">
-            <a href="/" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px;">
+            <a href="/"
+                style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 10px; margin-right: 16px;">
                 <img src="{{ url_for('static', filename='logo.png') }}" alt="SafePlate Logo"
                     style="height: 36px; width: auto; object-fit: contain;">
-                <span class="logo-text" style="font-weight: 700; font-size: 20px; letter-spacing: -0.5px;">Safe<span
+                <span class="logo-text" style="font-weight: 700; font-size: 24px; letter-spacing: -0.5px;">Safe<span
                         style="color: #E85A2A;">Plate</span></span>
             </a>
         </div>
-        <nav class="nav-links">
+        <nav class="nav-links" style="gap: 18px;">
             <div class="dropdown">
                 <a href="{{ url_for('home') }}#profile-setup-section" class="dropdown-toggle">
                     Diet Guides <span class="arrow-down">&#9662;</span>
@@ -90,19 +91,16 @@
                     <a href="{{ url_for('search_recipes', prep='minimal') }}">🥗 Minimal Ingredients (&lt; 6)</a>
                     <a href="{{ url_for('search_recipes', prep='standard') }}">🥗 Standard Prep (6 - 11)</a>
                     <a href="{{ url_for('search_recipes', prep='complex') }}">🥗 Complex Prep (&gt; 11)</a>
-
-                    <div class="dropdown-divider"></div>
-
                 </div>
             </div>
-            <a href="{{ url_for('grocery_search') }}"> Product & Brands </a>
+            <a href="{{ url_for('grocery_search') }}">Product & Brands</a>
             {% if current_user.is_authenticated %}
             <a href="{{ url_for('favorite_recipes') }}" class="nav-link">Favourites Recipes</a>
             {% endif %}
         </nav>
-        <div class="auth-buttons">
+        <div class="auth-buttons" style="display: flex; align-items: center; gap: 10px; margin-left: 16px;">
             {% if current_user.is_authenticated %}
-            <span class="user-greeting">
+            <span class="user-greeting" style="white-space: nowrap;">
                 Hello,
                 {% if current_user.first_name %}
                 {{ current_user.first_name }} {{ current_user.last_name }}
@@ -125,26 +123,29 @@
         {% endblock %}
     </main>
 
-    <!-- CTA Banner Section -->
+    <!-- CTA Banner Section (Just appear when not logged in, remove dummy button) -->
+    {% if not current_user.is_authenticated %}
     <section class="cta-banner">
         <div class="cta-content">
             <h2 class="cta-title">Begin your transition with ease.</h2>
-            <p class="cta-subtitle">Build your custom safe dietary profile today and unlock hundreds of dietitian-vetted
-                recipes, grocery lists, and safe local tables.</p>
+            <p class="cta-subtitle">Build your custom safe dietary profile today and unlock verified recipes and safe
+                grocery options tailored to your needs.</p>
             <div class="cta-buttons">
-                <a href="{{ url_for('profile') }}" class="button-primary">Build Free Profile &rarr;</a>
-                <a href="#" class="button-outline">Speak to a Wellness Specialist</a>
+                <a href="{{ url_for('register') }}" class="button-primary">Build Free Profile &rarr;</a>
+                <a href="{{ url_for('search_recipes') }}" class="button-outline">Explore Safe Recipes</a>
             </div>
         </div>
     </section>
+    {% endif %}
 
     <!-- Footer -->
     <footer class="footer">
         <div class="footer-top">
             <div class="footer-brand">
-                <div class="logo">
-                    <span class="logo-icon">O</span>
-                    <span class="logo-text">SafePlate</span>
+                <div class="logo" style="display: flex; align-items: center; gap: 8px;">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="SafePlate Logo"
+                        style="height: 50px; width: auto; object-fit: contain;">
+                    <span class="logo-text">Safe<span style="color: #E85A2A;">Plate</span></span>
                 </div>
                 <p class="footer-desc">
                     SafePlate provides supportive planning utilities to help individuals adapt to new dietary patterns
@@ -158,27 +159,18 @@
                     <ul>
                         <li><a href="{{ url_for('profile') }}">Profile Builder</a></li>
                         <li><a href="{{ url_for('search_recipes') }}">Recipe Engine</a></li>
-                        <li><a href="/#grocery-section">Grocery Scanner</a></li>
-                        <li><a href="/#restaurants">Map Finder</a></li>
+                        <li><a href="{{ url_for('search_recipes') }}#browse-by-country">Recipes by Country</a></li>
+                        <li><a href="{{ url_for('grocery_search') }}">Product & Brands</a></li>
                     </ul>
                 </div>
 
                 <div class="footer-col">
-                    <h4 class="footer-col-title">SAFETY STANDARD</h4>
+                    <h4 class="footer-col-title">DIET GUIDES</h4>
                     <ul>
-                        <li><a href="/#safety">Our Science Panel</a></li>
-                        <li><a href="/#safety">Verification Steps</a></li>
-                        <li><a href="/#restaurants">Partner Cafes</a></li>
-                        <li><a href="#">Submit Protocol</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4 class="footer-col-title">RESOURCES</h4>
-                    <ul>
-                        <li><a href="#">Diet Guides</a></li>
-                        <li><a href="#">Community Stories</a></li>
-                        <li><a href="#">Clinical Disclaimers</a></li>
+                        <li><a href="{{ url_for('home') }}#profile-setup-section">All 16 Diet Guides</a></li>
+                        <li><a href="{{ url_for('search_recipes', diet='Gluten-Free') }}">Gluten-Free Guide</a></li>
+                        <li><a href="{{ url_for('search_recipes', diet='Dairy-Free') }}">Dairy-Free Guide</a></li>
+                        <li><a href="{{ url_for('search_recipes', diet='Vegan') }}">Vegan Guide</a></li>
                     </ul>
                 </div>
             </div>
@@ -193,11 +185,6 @@
             </p>
             <div class="footer-meta">
                 <span>© 2026 SafePlate Inc. All rights reserved. Vetted and designed for happy, healthy plates.</span>
-                <div class="social-links">
-                    <a href="#">📷</a>
-                    <a href="#">📘</a>
-                    <a href="#">🐤</a>
-                </div>
             </div>
         </div>
     </footer>

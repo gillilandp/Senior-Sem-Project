@@ -208,14 +208,38 @@ def get_flag_emoji(country_code):
 
 
 # Take the list of country from safeplate.DB
+# Take the list of country from safeplate.DB
 def get_countries_from_db():
-    """Retrieve a list of countries, including flag information, from the 'areas_cache' table in SQLite."""
+    """Retrieve only countries that have at least 1 recipe in recipe_cache."""
     conn = get_db_connection()
+    rows = []
     try:
-        rows = conn.execute("SELECT * FROM available_countries_view").fetchall()
+        rows = conn.execute(
+            """
+            SELECT a.area_name, a.country_name, a.country_code, a.flag_url
+            FROM areas_cache a
+            WHERE EXISTS (
+                SELECT 1
+                FROM recipe_cache r
+                WHERE LOWER(TRIM(r.area)) = LOWER(TRIM(a.area_name))
+                   OR LOWER(TRIM(r.area)) = LOWER(TRIM(a.country_name))
+            )
+            OR (
+                LOWER(TRIM(a.area_name)) = 'international'
+                AND EXISTS (
+                    SELECT 1
+                    FROM recipe_cache r
+                    WHERE r.area IS NULL
+                       OR TRIM(r.area) = ''
+                       OR LOWER(TRIM(r.area)) IN ('unknown', 'international')
+                )
+            )
+            ORDER BY a.country_name ASC
+            """
+        ).fetchall()
     except Exception as e:
-        print(f"Error executing view: {e}")
-        rows = []
+        print(f"Error filtering countries with recipes: {e}")
+
     conn.close()
 
     countries = {}
@@ -223,7 +247,7 @@ def get_countries_from_db():
         countries[row["area_name"]] = {
             "code": row["country_code"],
             "name": row["country_name"],
-            "flag_url": row["flag_url"],
+            "flag_url": row["flag_url"] if "flag_url" in row.keys() else "",
             "emoji": get_flag_emoji(row["country_code"]),
         }
     return countries
@@ -432,11 +456,6 @@ def search_recipes():
         conn.close()
 
         # Show priority diets first for a cleaner mini-card display
-        priority_diets = [
-            "Vegan", "Vegetarian", "Halal", "Kosher",
-            "Gluten-Free", "Dairy-Free", "Nut-Free", "Low-Sodium"
-        ]
-
         priority_diets = [
             "Vegan", "Vegetarian", "Halal", "Kosher",
             "Gluten-Free", "Dairy-Free", "Nut-Free", "Low-Sodium"

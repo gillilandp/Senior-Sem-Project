@@ -7,53 +7,53 @@
 <!-- 1.Hero Section -->
 <section class="hero-section">
     <div class="hero-content">
-                {% if current_user.is_authenticated %}
+        {% if current_user.is_authenticated %}
 
-            <span class="sub-caption">YOUR PERSONALIZED FOOD JOURNEY</span>
+        <span class="sub-caption">YOUR PERSONALIZED FOOD JOURNEY</span>
 
-            <h1 class="hero-title">
-                Welcome back, {{ current_user.email.split('@')[0] | capitalize }}!
-            </h1>
+        <h1 class="hero-title">
+            Welcome back, {{ current_user.email.split('@')[0] | capitalize }}!
+        </h1>
 
-            <p class="hero-description">
-                Eating well should be simple. Discover delicious recipes
-                tailored to your dietary preferences, explore new meals,
-                and enjoy a more personalized food experience with SafePlate.
-            </p>
+        <p class="hero-description">
+            Eating well should be simple. Discover delicious recipes
+            tailored to your dietary preferences, explore new meals,
+            and enjoy a more personalized food experience with SafePlate.
+        </p>
 
-            <div class="hero-actions">
-                <a href="{{ url_for('search_recipes', match_profile='true') }}" class="button-primary">
-                    Explore My Recipes &rarr;
-                </a>
+        <div class="hero-actions">
+            <a href="{{ url_for('search_recipes', match_profile='true') }}" class="button-primary">
+                Explore My Recipes &rarr;
+            </a>
 
-                <a href="{{ url_for('profile') }}" class="button-secondary">
-                    Manage My Dietary Profile &rarr;
-                </a>
-            </div>
+            <a href="{{ url_for('profile') }}" class="button-secondary">
+                Manage My Dietary Profile &rarr;
+            </a>
+        </div>
 
         {% else %}
 
-            <span class="sub-caption">YOUR DIET, SIMPLIFIED & VALIDATED</span>
+        <span class="sub-caption">YOUR PERSONALIZED FOOD JOURNEY</span>
 
-            <h1 class="hero-title">
-                Transition to a new diet with complete confidence.
-            </h1>
+        <h1 class="hero-title">
+            Transition to a new diet with complete confidence.
+        </h1>
 
-            <p class="hero-description">
-                SafePlate walks beside you as you navigate food allergies,
-                wellness choices, or new restrictions. Create your profile
-                and discover recipes that match your dietary needs.
-            </p>
+        <p class="hero-description">
+            SafePlate walks beside you as you navigate food allergies,
+            wellness choices, or new restrictions. Create your profile
+            and discover recipes that match your dietary needs.
+        </p>
 
-            <div class="hero-actions">
-                <a href="{{ url_for('profile') }}" class="button-primary">
-                    Build Your Free Profile &rarr;
-                </a>
+        <div class="hero-actions">
+            <a href="{{ url_for('register') }}" class="button-primary">
+                Build Your Free Profile &rarr;
+            </a>
 
-                <a href="{{ url_for('search_recipes', match_profile='true') }}" class="button-secondary">
-                    ✨ View Matched Recipes &rarr;
-                </a>
-            </div>
+            <a href="{{ url_for('search_recipes') }}" class="button-secondary">
+                🔍 Explore Safe Recipes &rarr;
+            </a>
+        </div>
 
         {% endif %}
     </div>
@@ -292,66 +292,146 @@
 <section class="promise-section">
     <div class="promise-content">
         <span class="sub-caption">THE SAFEPLATE PROMISE</span>
-        <h2 class="section-title">Trust is built on verification, not clinical guess</h2>
+        <h2 class="section-title">Built on ingredient-level transparency, not guesswork</h2>
         <p class="promise-desc">
-            Diet transitions are highly personal. We hold our systems to rigorous medical food safety standards
-            without claiming to substitute professional medical advice.
+            Managing food allergies or transitioning to a new diet shouldn't mean reading every label in fear. SafePlate
+            breaks down every dish and grocery item down to its core ingredients.
         </p>
 
         <ul class="promise-list">
-            <li><span>✓</span> Every recommended recipe undergoes double-blind ingredient classification.</li>
-            <li><span>✓</span> Cross-contact hazards are flagged directly by production standard experts.</li>
-            <li><span>✓</span> Dietitian-curated substitute list maps out simple alternatives for difficult
-                ingredients.</li>
-            <li><span>✓</span> Transparent non-medical boundaries: We encourage verification protocols alongside
-                clinical consultation.</li>
+            <li class="promise-row">
+                <div class="promise-label">
+                    <span class="promise-check">&#10003;</span>
+                    <strong>16-Diet Classification:</strong>
+                </div>
+                <div class="promise-detail">
+                    Every recipe is screened against major allergens, religious diets (Halal, Kosher), and health
+                    preferences.
+                </div>
+            </li>
+
+            <li class="promise-row">
+                <div class="promise-label">
+                    <span class="promise-check">&#10003;</span>
+                    <strong>Smart Ratio Substitutions:</strong>
+                </div>
+                <div class="promise-detail">
+                    Swap restricted ingredients like butter or eggs with automatic measurement recalculations in every
+                    step.
+                </div>
+            </li>
+
+            <li class="promise-row">
+                <div class="promise-label">
+                    <span class="promise-check">&#10003;</span>
+                    <strong>Packaged Grocery Lookup:</strong>
+                </div>
+                <div class="promise-detail">
+                    Search products and brands to check allergen tags before you shop.
+                </div>
+            </li>
+
+            <li class="promise-row">
+                <div class="promise-label">
+                    <span class="promise-check">&#10003;</span>
+                    <strong>Clear Medical Boundaries:</strong>
+                </div>
+                <div class="promise-detail">
+                    Supportive, data-driven guidance designed to complement, never replace, professional medical advice.
+                </div>
+            </li>
         </ul>
     </div>
 
     <div class="promise-image">
-        <img src="https://via.placeholder.com/450x400" alt="Dietitian holding fresh vegetables">
+        <div class="safety-layers-card">
+            <div class="safety-layers-header">
+                <span class="safety-layers-title">3-Layer Safety Check</span>
+                <span class="safety-layers-badge">Active Protection</span>
+            </div>
+
+            <div class="safety-layers-list">
+                <div class="safety-layer-item">
+                    <span class="safety-layer-step">1</span>
+                    <div>
+                        <strong class="safety-layer-name">Personal Dietary Profile</strong>
+                        <span class="safety-layer-desc">Set your restrictions and specific ingredients to avoid once.</span>
+                    </div>
+                </div>
+
+                <div class="safety-layer-item">
+                    <span class="safety-layer-step">2</span>
+                    <div>
+                        <strong class="safety-layer-name">Automated Recipe &amp; Grocery Filter</strong>
+                        <span class="safety-layer-desc">Instantly hides unsafe dishes and flags allergens on packaged goods.</span>
+                    </div>
+                </div>
+
+                <div class="safety-layer-item">
+                    <span class="safety-layer-step">3</span>
+                    <div>
+                        <strong class="safety-layer-name">Dynamic Ingredient Swaps</strong>
+                        <span class="safety-layer-desc">Adapt recipes safely with auto-adjusted ingredient ratios.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
+
+<!-- 7. FAQ Section -->
 <section class="faq-section">
     <div class="section-header">
         <span class="sub-caption">GOT QUESTIONS?</span>
-        <h2 class="section-title">We have transparent answers</h2>
-        <p class="section-subtitle">Understanding your dietary shifts should not feel complicated.</p>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <p class="section-subtitle">Everything you need to know about how SafePlate filters recipes and groceries.</p>
     </div>
 
     <div class="faq-list">
         <details class="faq-item" open>
             <summary class="faq-question">
+                How does SafePlate verify if a recipe is safe for my diet?
+                <span class="faq-arrow">&#9660;</span>
+            </summary>
+            <p class="faq-answer">
+                Every recipe in our database is analyzed against ingredient restriction rules across 16 dietary
+                categories (including major allergens, Halal, Kosher, Vegan, and Low-Sodium). When you enable
+                <strong>Matched My Profile</strong>, SafePlate also excludes any custom ingredients you list to avoid.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary class="faq-question">
+                What if a recipe contains one ingredient I'm allergic to?
+                <span class="faq-arrow">&#9660;</span>
+            </summary>
+            <p class="faq-answer">
+                On any recipe detail page, you can select safe ingredient substitutions (such as swapping butter for
+                vegan butter or eggs for flax eggs). SafePlate automatically recalculates the exact measurement ratio
+                and updates the cooking instructions for you.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary class="faq-question">
+                Can I check packaged grocery products and specific brands?
+                <span class="faq-arrow">&#9660;</span>
+            </summary>
+            <p class="faq-answer">
+                Yes! Visit the <strong>Product &amp; Brands</strong> page to search packaged grocery items by product
+                name or brand and review their declared allergen tags and dietary labels before shopping.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary class="faq-question">
                 Does SafePlate provide professional medical advice?
-                <span class="faq-arrow">▼</span>
+                <span class="faq-arrow">&#9660;</span>
             </summary>
             <p class="faq-answer">
-                No. SafePlate is a supportive, informative platform designed to guide your wellness journey. We work
-                alongside dietitian standards, but we always encourage discussing your health directly with a
-                licensed physician.
-            </p>
-        </details>
-
-        <details class="faq-item">
-            <summary class="faq-question">
-                How do you verify restaurant food safety?
-                <span class="faq-arrow">▼</span>
-            </summary>
-            <p class="faq-answer">
-                Our verification panel analyzes menu ingredients and kitchen cross-contact avoidance processes
-                submitted by cafe owners. Verified items receive different tiers of safety scores based on strict
-                protocols.
-            </p>
-        </details>
-
-        <details class="faq-item">
-            <summary class="faq-question">
-                Can I manage multiple allergy profiles under one account?
-                <span class="faq-arrow">▼</span>
-            </summary>
-            <p class="faq-answer">
-                Yes! Our family profiles allow you to bundle overlapping restrictions (e.g. low-sodium vegan +
-                nut-free celiac) to find meals that are safe for everyone.
+                No. SafePlate is an informational planning tool, not a substitute for medical diagnosis or clinical
+                dietary advice. Always check product packaging for cross-contact warnings and consult a licensed
+                physician or registered dietitian for severe allergies.
             </p>
         </details>
     </div>
